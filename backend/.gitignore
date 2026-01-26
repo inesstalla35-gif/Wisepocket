@@ -1,0 +1,54 @@
+# ===============================================
+# Backend .gitignore (Express/Node.js)
+# ===============================================
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+
+# Logs
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Cache and temporary files
+.cache/
+.tmp/
+temp/
+*.tmp
+*.bak
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Debug
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# TypeScript (if used)
+*.tsbuildinfo
+
+# Editors
+.vscode/
+.idea/
+*.sublime-*
+
+# Misc
+*.pem
+*.key
+

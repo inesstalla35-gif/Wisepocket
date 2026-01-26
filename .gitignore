@@ -1,0 +1,172 @@
+# ===============================================
+# Wisepocket Project - .gitignore
+# ===============================================
+# Généré pour un projet full-stack (Node.js/React Native + Express)
+# ===============================================
+
+# ===============================================
+# SYSTÈMES & FICHIERS GÉNÉRAUX
+# ===============================================
+
+# Fichiers système macOS
+.DS_Store
+AppleDouble
+.LSOverride
+
+# Icônes Thumbnails
+._*
+
+# Fichiers de configuration système
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ===============================================
+# NODE.JS / NPM
+# ===============================================
+
+# Répertoires node_modules
+node_modules/
+**/node_modules/
+
+# Logs NPM
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Fichier de lock (optionnel - décommentez si vous ne voulez pas le tracker)
+# package-lock.json
+
+# ===============================================
+# REDUX DEVTOOLS
+# ===============================================
+redux-devtools-extension-state-snapshots
+
+# ===============================================
+# ENVIRONNEMENT LOCAL
+# ===============================================
+
+# Variables d'environnement locales
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# Fichiers de configuration sensibles
+*.pem
+*.key
+*.crt
+
+# ===============================================
+# BACKEND (Express)
+# ===============================================
+
+# Répertoire de build/dist backend
+backend/dist/
+backend/build/
+
+# Logs backend
+backend/logs/
+*.log
+
+# Fichiers de cache backend
+backend/.cache/
+backend/coverage/
+
+# ===============================================
+# FRONTEND / REACT NATIVE / EXPO
+# ===============================================
+
+# Répertoires de build Expo
+frontend/.expo/
+frontend/dist/
+frontend/web-build/
+frontend/expo-env.d.ts
+
+# Build web React Native
+frontend/build/
+
+# Métro health check
+frontend/.metro-health-check*
+
+# Répertoires natifs (iOS/Android)
+frontend/ios/
+frontend/android/
+frontend/.generators/
+
+# Fichiers natifs iOS
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# TypeScript
+*.tsbuildinfo
+
+# ===============================================
+# TESTS & COUVERTURE
+# ===============================================
+
+# Couverture de code
+coverage/
+.nyc_output/
+
+# Jest
+frontend/jest/
+*.test.js
+*.spec.js
+
+# ===============================================
+# IDE & ÉDITEURS
+# ===============================================
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+.vscode/settings.json
+.vscode/tasks.json
+.vscode/launch.json
+
+# JetBrains
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Sublime Text
+*.sublime-*
+
+# Vim
+*.swp
+*.swo
+
+# ===============================================
+# AUTRES
+# ===============================================
+
+# Fichiers temporaires
+*.tmp
+*.bak
+*.backup
+*~
+\#*\#
+*#
+
+# Dossiers temporaires
+tmp/
+temp/
+temp.*/
+
+# Documentation à ignorer (optionnel)
+# *.md
+
+# ===============================================
+# EXCEPTIONS (_FORCER L'AJOUT)
+# ===============================================
+# Pour forcer l'ajout d'un fichier ignoré:
+# git add -f nom_du_fichier
+
