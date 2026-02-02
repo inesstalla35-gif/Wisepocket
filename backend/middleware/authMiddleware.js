@@ -37,5 +37,14 @@ const protect = asyncHandler(async (req, res, next) => {
     });
   }
 });
+const verifiedOnly = (req, res, next) => {
+  if (!req.user.isVerified) {
+    return res.status(403).json({
+      success: false,
+      message: "Veuillez vérifier votre compte pour accéder à cette ressource",
+    });
+  }
+  next();
+};
 
-module.exports = protect;
+module.exports = protect,verifiedOnly;

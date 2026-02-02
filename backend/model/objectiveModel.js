@@ -30,7 +30,7 @@ const objectiveSchema = new mongoose.Schema({
     },
     categorie: {
         type: String,
-        enum: ['Loisir', 'Études', 'Famille', 'Matériel', 'Projet', 'Autre'],
+        enum: ['Loisir', 'Études', 'Famille', 'Matériel', 'business/Projet', 'santé','logement','urgence','Autre'],
         default: 'Projet',
     },
     frequence_epargne: {

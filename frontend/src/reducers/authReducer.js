@@ -7,25 +7,27 @@ import {
 
 const initialState = {
   user: null, // Objet : contient les données de l'utilisateur (nom, email, etc.)
-  isLoading: false, // Booléen : un appel API est-il en cours ?
+  Loading: false, // Booléen : un appel API est-il en cours ?
   token: null,
   error: null, // Chaîne ou Objet : message d'erreur s'il y en a un
+  isAuthentificated: false,
 };
 
-
-export const authReducer = (state = initialState, action) => {
+const authReducer = (state = initialState, action) => {
   switch (action.type) {
     case LOGIN_REQUEST:
+      console.log("3. Reducer : Requête en cours");
       return {
         ...state,
-        isloading: true,
+        loading: true,
         error: null,
       };
 
     case LOGIN_SUCCESS:
       return {
         ...state,
-        isloading: false,
+        loading: false,
+        isAuthenticated: true,
         user: action.payload.user,
         token: action.payload.token,
       };
@@ -33,7 +35,7 @@ export const authReducer = (state = initialState, action) => {
     case LOGIN_FAIL:
       return {
         ...state,
-        isLoading: false,
+        Loading: false,
         error: action.payload,
       };
 
@@ -44,3 +46,4 @@ export const authReducer = (state = initialState, action) => {
       return state;
   }
 };
+export default authReducer;

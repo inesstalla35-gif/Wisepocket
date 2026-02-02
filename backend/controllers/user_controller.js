@@ -7,20 +7,20 @@ const { passwordRegex, emailRegex } = require("../utils/validade");
 //@desc register a user
 //@route POST /api/users/register
 //@access public
-const register = asyncHandler(async (req, res) => {  
+const register = asyncHandler(async (req, res) => {
   const { nom, prenom, numero_telephone, email, mot_de_passe } = req.body;
 
   if (!nom || !prenom || !numero_telephone || !email || !mot_de_passe) {
     return res.status(400).json({
       message: "certains champ sont requis",
-      succes: false,
+      success: false,
     });
   }
 
   // Vérification email
   if (!emailRegex.test(email)) {
     return res.status(400).json({
-      succes: false,
+      success: false,
       message: "Format d'email invalide",
     });
   }
@@ -30,7 +30,7 @@ const register = asyncHandler(async (req, res) => {
     return res.status(400).json({
       message:
         "Mot de passe faible doit contenir minimum 8 caractères, 1 maj, 1 min, 1 chiffre et 1 symbole.",
-      succes: false,
+      successs: false,
     });
   }
 
@@ -39,7 +39,8 @@ const register = asyncHandler(async (req, res) => {
   if (userAvailable) {
     return res.status(400).json({
       message: "l'utilisateur existe déjà",
-      succes: false,
+      success: false,
+
     });
   }
 
@@ -54,20 +55,32 @@ const register = asyncHandler(async (req, res) => {
     email,
     mot_de_passe: hashedPassword,
   });
-// const userId = req.user?._id;
+  // const userId = req.user?._id;
   if (user) {
-    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "15m",
-    });
+    const token = jwt.sign(
+      { id: user._id, isVerified: user.isVerified, firstLogin: true },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "15m",
+      },
+    );
 
     return res.status(201).json({
-      _id: user.id,
+      message: "Compte créé avec succès. Vérification requise.",
+      _id: user._id,
       prenom: user.prenom,
       numero_telephone: user.numero_telephone,
       email: user.email,
+      isVerified: user.isVerified, // false
+      firstLogin: true, // info frontend
       token,
     });
-  } else {
+  } if (!user.isVerified) {
+  return res.status(403).json({
+    success: false,
+    message: "Veuillez vérifier votre compte avant de vous connecter",
+  });
+}else {
     return res.status(400).json({
       message: "Erreur lors de la création",
     });
@@ -78,13 +91,13 @@ const register = asyncHandler(async (req, res) => {
 //@route POST /api/users/login
 //@access public
 const login = asyncHandler(async (req, res) => {
-    console.log("req.body", req.body);
+  console.log("req.body", req.body);
 
   const { email, mot_de_passe } = req.body;
   if (!email || !mot_de_passe) {
     return res.status(400).json({
       message: "champs obligatoires",
-      succes: false,
+      success: false,
     });
   }
   // Vérifier si l’utilisateur existe
@@ -123,7 +136,7 @@ const login = asyncHandler(async (req, res) => {
 
 // CURRENT USER
 const current = asyncHandler(async (req, res) => {
-  console.log( req)
+  console.log(req);
   return res.status(200).json({
     success: true,
     message: "Informations utilisateur récupérées",

@@ -1,116 +1,273 @@
-import React from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
-import { FontAwesome } from '@expo/vector-icons';
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
-const Dashboard = () => {
-  const soldeActuel = 145000;
-  const depensesMois = 72500;
-  const epargneActuelle = 48000;
-  const alerte = { type: 'alert', text: "⚠️ Attention, tes dépenses de loisirs dépassent ton budget habituel cette semaine." };
+/* ================== COULEURS ================== */
+const colors = {
+  primary: "#007BFF",
+  background: "#F4F6F8",
+  card: "#FFFFFF",
+  success: "#28A745",
+  danger: "#DC3545",
+  warning: "#FFC107",
+  text: "#000",
+  secondary: "#555",
+};
 
-  const repartitions = [
-    { categorie: "Loisirs", pourcentage: 35, couleur: 'red' },
-    { categorie: "Transport", pourcentage: 25, couleur: 'yellow' },
-    { categorie: "Nourriture", pourcentage: 40, couleur: 'purple' },
-  ];
+/* ================== DONNÉES (EXEMPLE) ================== */
+const incomeTotal = 500000;
+const expenseTotal = 280000;
+const savedTotal = incomeTotal - expenseTotal;
+
+const expensesByCategory = [
+  { name: "Alimentation", amount: 90000 },
+  { name: "Transport", amount: 50000 },
+  { name: "Logement", amount: 100000 },
+  { name: "Loisirs", amount: 40000 },
+];
+
+const goals = [
+  { title: "Voyage Canada", saved: 150000, target: 400000 },
+  { title: "Urgence", saved: 80000, target: 150000 },
+];
+
+/* ================== COMPOSANT ================== */
+const DashboardScreen = () => {
+  const savingRate = Math.round((savedTotal / incomeTotal) * 100);
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
 
-      {/* Titre */}
-      <Text style={styles.title}>Vue d'Ensemble</Text>
-
-      {/* Alerte */}
-      <View style={[styles.alert, alerte.type === 'alert' ? styles.alertRed : styles.alertBlue]}>
-        <Text style={alerte.type === 'alert' ? styles.alertTextRed : styles.alertTextBlue}>
-          {alerte.text}
+      {/* ====== EN-TÊTE ====== */}
+      <View style={styles.headerCard}>
+        <Ionicons name="wallet-outline" size={36} color="#FFF" />
+        <Text style={styles.headerTitle}>Tableau de bord</Text>
+        <Text style={styles.headerSubtitle}>
+          Vue complète de vos finances
         </Text>
       </View>
 
-      {/* Cartes Totaux */}
-      <View style={styles.cardsContainer}>''
-        <Card title="Solde Actuel" value={soldeActuel} iconName="money" color="#4f46e5" />
-        <Card title="Dépenses ce Mois" value={depensesMois} iconName="pie-chart" color="#ef4444" />
-        <Card title="Épargne Globale" value={epargneActuelle} iconName="heartbeat" color="#22c55e" />
+      {/* ====== RÉSUMÉ GLOBAL ====== */}
+      <View style={styles.row}>
+        <View style={styles.statCard}>
+          <Text style={styles.statLabel}>Revenus</Text>
+          <Text style={[styles.statValue, { color: colors.success }]}>
+            {incomeTotal} FCFA
+          </Text>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statLabel}>Dépenses</Text>
+          <Text style={[styles.statValue, { color: colors.danger }]}>
+            {expenseTotal} FCFA
+          </Text>
+        </View>
       </View>
 
-      {/* Répartition des Dépenses */}
-      <View style={styles.repartitionContainer}>
-        <Text style={styles.sectionTitle}>Mes Dépenses</Text>
-        <View style={styles.graphPlaceholder}>
-          <Text>Graphique placeholder</Text>
-        </View>
-        <View style={styles.repartitionLegend}>
-          {repartitions.map((item, index) => (
-            <View key={index} style={styles.legendItem}>
-              <View style={[styles.legendColor, { backgroundColor: item.couleur }]} />
-              <Text>{item.categorie} ({item.pourcentage}%)</Text>
+      <View style={styles.statCardFull}>
+        <Text style={styles.statLabel}>Épargne totale</Text>
+        <Text style={[styles.statValue, { color: colors.primary }]}>
+          {savedTotal} FCFA
+        </Text>
+        <Text style={styles.smallText}>
+          Taux d’épargne : {savingRate}%
+        </Text>
+      </View>
+
+      {/* ====== DÉPENSES PAR CATÉGORIE ====== */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>📉 Dépenses par catégorie</Text>
+
+        {expensesByCategory.map((item, index) => (
+          <View key={index} style={styles.categoryRow}>
+            <Text style={styles.categoryName}>{item.name}</Text>
+            <Text style={styles.categoryAmount}>{item.amount} FCFA</Text>
+          </View>
+        ))}
+      </View>
+
+      {/* ====== OBJECTIFS D’ÉPARGNE ====== */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>🎯 Objectifs d’épargne</Text>
+
+        {goals.map((goal, index) => {
+          const progress = Math.round(
+            (goal.saved / goal.target) * 100
+          );
+
+          return (
+            <View key={index} style={styles.goalCard}>
+              <Text style={styles.goalTitle}>{goal.title}</Text>
+
+              <View style={styles.progressBarBackground}>
+                <View
+                  style={[
+                    styles.progressBarFill,
+                    { width: `${progress}%` },
+                  ]}
+                />
+              </View>
+
+              <Text style={styles.smallText}>
+                {goal.saved} / {goal.target} FCFA ({progress}%)
+              </Text>
             </View>
-          ))}
-        </View>
+          );
+        })}
       </View>
 
-      {/* Objectif principal */}
-      <View style={styles.repartitionContainer}>
-        <Text style={styles.sectionTitle}>Objectif principal : Voyage à Dubaï</Text>
-        <ProgressBar progression={30} target={500000} current={150000} />
+      {/* ====== MESSAGE MOTIVANT ====== */}
+      <View style={styles.motivationCard}>
+        <Text style={styles.motivationText}>
+          💪 Bravo ! Vous avez déjà économisé {savingRate}% de vos revenus.
+        </Text>
+        <Text style={styles.motivationSub}>
+          Continuez ainsi pour atteindre vos objectifs plus rapidement 🚀
+        </Text>
       </View>
 
-      {/* Mode Hors Ligne */}
-      <Text style={styles.offlineText}>
-        🔄 3 transactions en attente de synchronisation.
-      </Text>
+      {/* ====== RECOMMANDATIONS ====== */}
+      <View style={styles.tipCard}>
+        <Text style={styles.cardTitle}>💡 Recommandations</Text>
+        <Text>✔ Limitez les dépenses non essentielles</Text>
+        <Text>✔ Fixez des objectifs réalistes</Text>
+        <Text>✔ Épargnez avant de dépenser</Text>
+        <Text>✔ Suivez vos finances chaque semaine</Text>
+      </View>
 
     </ScrollView>
   );
 };
 
-const Card = ({ title, value, iconName, color }) => (
-  <View style={[styles.card, { backgroundColor: color }]}>
-    <View style={styles.cardHeader}>
-      <Text style={styles.cardTitle}>{title}</Text>
-      <FontAwesome name={iconName} size={24} color="white" />
-    </View>
-    <Text style={styles.cardValue}>{value.toLocaleString()} FCFA</Text>
-  </View>
-);
+export default DashboardScreen;
 
-const ProgressBar = ({ progression, target, current }) => (
-  <View>
-    <View style={styles.progressBarBackground}>
-      <View style={[styles.progressBarFill, { width: `${progression}%` }]} />
-    </View>
-    <View style={styles.progressBarLabels}>
-      <Text>{current.toLocaleString()} FCFA</Text>
-      <Text>{progression}%</Text>
-      <Text>Cible: {target.toLocaleString()} FCFA</Text>
-    </View>
-  </View>
-);
-
+/* ================== STYLES ================== */
 const styles = StyleSheet.create({
-  container: { padding: 16, backgroundColor: '#f9fafb', flex: 1 },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#1f2937', marginBottom: 12 },
-  alert: { padding: 12, borderRadius: 8, marginBottom: 12 },
-  alertRed: { backgroundColor: '#fee2e2' },
-  alertBlue: { backgroundColor: '#e0e7ff' },
-  alertTextRed: { color: '#b91c1c', fontWeight: '500' },
-  alertTextBlue: { color: '#4338ca', fontWeight: '500' },
-  cardsContainer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 16 },
-  card: { padding: 20, borderRadius: 12, width: '48%', marginBottom: 12 },
-  cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  cardTitle: { fontSize: 14, color: 'white', opacity: 0.8 },
-  cardValue: { fontSize: 24, fontWeight: 'bold', color: 'white', marginTop: 8 },
-  repartitionContainer: { padding: 16, backgroundColor: 'white', borderRadius: 12, marginBottom: 16 },
-  sectionTitle: { fontSize: 18, fontWeight: '600', marginBottom: 8 },
-  graphPlaceholder: { height: 160, backgroundColor: '#e5e7eb', borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
-  repartitionLegend: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
-  legendItem: { flexDirection: 'row', alignItems: 'center' },
-  legendColor: { width: 10, height: 10, borderRadius: 5, marginRight: 4 },
-  progressBarBackground: { width: '100%', height: 8, backgroundColor: '#e5e7eb', borderRadius: 4, marginBottom: 4 },
-  progressBarFill: { height: 8, borderRadius: 4, backgroundColor: '#4f46e5' },
-  progressBarLabels: { flexDirection: 'row', justifyContent: 'space-between' },
-  offlineText: { textAlign: 'center', fontSize: 12, color: '#6b7280', marginTop: 16 },
-});
+  container: {
+    padding: 20,
+    backgroundColor: colors.background,
+  },
 
-export default Dashboard;
+  headerCard: {
+    backgroundColor: colors.primary,
+    padding: 20,
+    borderRadius: 15,
+    marginBottom: 20,
+    alignItems: "center",
+  },
+  headerTitle: {
+    color: "#FFF",
+    fontSize: 22,
+    fontWeight: "bold",
+    marginTop: 5,
+  },
+  headerSubtitle: {
+    color: "#EAF2FF",
+    fontSize: 13,
+  },
+
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+
+  statCard: {
+    backgroundColor: colors.card,
+    padding: 15,
+    borderRadius: 12,
+    width: "48%",
+    marginBottom: 15,
+  },
+
+  statCardFull: {
+    backgroundColor: colors.card,
+    padding: 15,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+
+  statLabel: {
+    color: colors.secondary,
+    fontSize: 14,
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: "bold",
+  },
+
+  card: {
+    backgroundColor: colors.card,
+    padding: 15,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+
+  cardTitle: {
+    fontWeight: "bold",
+    marginBottom: 10,
+  },
+
+  categoryRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 6,
+  },
+  categoryName: {
+    color: colors.secondary,
+  },
+  categoryAmount: {
+    fontWeight: "bold",
+  },
+
+  goalCard: {
+    marginBottom: 15,
+  },
+  goalTitle: {
+    fontWeight: "bold",
+  },
+
+  progressBarBackground: {
+    height: 8,
+    backgroundColor: "#E0E0E0",
+    borderRadius: 10,
+    marginVertical: 5,
+  },
+  progressBarFill: {
+    height: "100%",
+    backgroundColor: colors.success,
+    borderRadius: 10,
+  },
+
+  smallText: {
+    fontSize: 12,
+    color: colors.secondary,
+  },
+
+  motivationCard: {
+    backgroundColor: "#EAF7FF",
+    padding: 15,
+    borderRadius: 12,
+    marginBottom: 20,
+  },
+  motivationText: {
+    fontWeight: "bold",
+    color: colors.primary,
+  },
+  motivationSub: {
+    fontSize: 13,
+    marginTop: 4,
+  },
+
+  tipCard: {
+    backgroundColor: "#E9F7EF",
+    padding: 15,
+    borderRadius: 12,
+    marginBottom: 30,
+  },
+});

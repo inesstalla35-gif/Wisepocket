@@ -1,21 +1,14 @@
-import { applyMiddleware, createStore } from "redux";
-import { authReducer } from "./reducers/authReducer";
-import { thunk } from "redux-thunk";
 
+import { createStore, combineReducers, applyMiddleware } from "redux";
+import { thunk } from "redux-thunk";// Middleware indispensable pour l'asynchrone
+import authReducer from "./reducers/authReducer";
 
-export const  store = createStore(
-  authReducer,
-  applyMiddleware(thunk) 
-);
-/*import { createStore, combineReducers, applyMiddleware } from "redux";
-import { thunk } from "redux-thunk";
-import { authReducer } from "./reducers/authReducer";
-
+// On regroupe les reducers (utile si vous en avez plusieurs plus tard)
 const rootReducer = combineReducers({
   auth: authReducer,
 });
 
-export const store = createStore(
-  rootReducer,
-  applyMiddleware(thunk)
-);*/
+// Création du store avec le middleware Thunk
+const store = createStore(rootReducer, applyMiddleware(thunk));
+
+export default store;

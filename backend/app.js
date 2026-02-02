@@ -8,7 +8,8 @@ const PORT = process.env.PORT ; //port 3000
 const authRoutes = require("./routes/user_routes")
 const objectiveRoutes = require('./routes/objectiveRoute');
 const profileRoutes = require("./routes/profileRoute");
-
+const transactionsRoutes =require('./routes/TransactionRoute');
+const dashboardRoutes = require("./routes/dashboardRoutes")
 
 
 
@@ -21,7 +22,7 @@ app.use(cors())
 app.use("/api/users", authRoutes)
 app.use('/api/objectives', objectiveRoutes);
 app.use("/api/profile", profileRoutes);
-
+app.use('/api/transaction',transactionsRoutes);
 // Une route de test simple
 app.get('/', (req, res) => {
   res.status(200).json({ message: 'API is running successfully!' });

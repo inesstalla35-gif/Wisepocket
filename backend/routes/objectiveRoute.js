@@ -5,6 +5,6 @@ const protect = require("../middleware/authMiddleware");
 
 const router = express.Router();
 router.post('/',  protect,createObjective);
-router.get('/', getObjectives);
+router.get('/',protect, getObjectives);
 
 module.exports = router;

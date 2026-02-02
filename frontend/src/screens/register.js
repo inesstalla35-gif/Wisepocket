@@ -11,17 +11,19 @@ import {
   Platform,
   TouchableWithoutFeedback,
   Keyboard,
-  ImageBackground,
-  Animated,
-  Easing,
+  ActivityIndicator,
+  Dimensions,
+  SafeAreaView,
 } from "react-native";
-import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import API from "../services/api";
 
+const { width, height } = Dimensions.get("window");
+
 const Register = ({ navigation }) => {
+  // States conservés
   const [nom, setNom] = useState("");
   const [prenom, setPrenom] = useState("");
   const [email, setEmail] = useState("");
@@ -32,37 +34,19 @@ const Register = ({ navigation }) => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [message, setMessage] = useState("");
+  const [focusedField, setFocusedField] = useState(null);
 
-  const fadeAnim = useState(new Animated.Value(0))[0];
-  const slideAnim = useState(new Animated.Value(50))[0];
-
-  React.useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 1000,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 800,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
-
+  // Refs conservés
   const prenomRef = useRef(null);
   const emailRef = useRef(null);
-  const passwordRef = useRef(null);
   const phoneRef = useRef(null);
+  const passwordRef = useRef(null);
   const confirmPasswordRef = useRef(null);
 
+  // Logique métier conservée exactement
   const handleRegister = async () => {
     setMessage("");
 
-    // Validation
     if (!nom || !prenom || !email || !mot_de_passe || !confirmerMotDePasse) {
       setMessage("Tous les champs sont obligatoires");
       return;
@@ -82,19 +66,16 @@ const Register = ({ navigation }) => {
 
     try {
       const payload = {
-        nom: nom,
-        prenom: prenom,
+        nom,
+        prenom,
         numero_telephone: phone,
-        email: email,
-        mot_de_passe: mot_de_passe,
+        email,
+        mot_de_passe,
       };
 
       const response = await API.post("/api/users/register", payload);
-
-      // Enregistrer le token
       await AsyncStorage.setItem("token", response.data.token);
 
-      setMessage(response.data.message || "Inscription réussie !");
       Alert.alert("Succès", response.data.message || "Inscription réussie !", [
         {
           text: "OK",
@@ -109,7 +90,6 @@ const Register = ({ navigation }) => {
         },
       ]);
     } catch (error) {
-      console.log("this is my error", error);
       console.log(error.response?.data);
       setMessage(
         error.response?.data?.message || "Erreur lors de l'inscription"
@@ -119,533 +99,466 @@ const Register = ({ navigation }) => {
     }
   };
 
-  const dismissKeyboard = () => {
-    Keyboard.dismiss();
-  };
+  // Composant Input optimisé et stable
+  const WiseInput = ({
+    icon,
+    value,
+    onChangeText,
+    placeholder,
+    keyboardType = "default",
+    secureTextEntry = false,
+    showToggle = false,
+    toggleValue = false,
+    onToggle = null,
+    inputRef = null,
+    nextRef = null,
+    fieldName,
+    returnKeyType = "next",
+    onSubmitEditing = null,
+  }) => (
+    <View style={styles.inputWrapper}>
+      <View
+        style={[
+          styles.inputContainer,
+          focusedField === fieldName && styles.inputContainerFocused,
+        ]}
+      >
+        <MaterialIcons
+          name={icon}
+          size={22}
+          color={focusedField === fieldName ? "#0D7377" : "#999"}
+          style={styles.inputIcon}
+        />
+        <TextInput
+          ref={inputRef}
+          style={styles.inputText}
+          placeholder={placeholder}
+          placeholderTextColor="#999"
+          value={value}
+          onChangeText={onChangeText}
+          keyboardType={keyboardType}
+          secureTextEntry={secureTextEntry}
+          autoCapitalize={fieldName === "email" ? "none" : "words"}
+          returnKeyType={returnKeyType}
+          onFocus={() => setFocusedField(fieldName)}
+          onBlur={() => setFocusedField(null)}
+          onSubmitEditing={
+            onSubmitEditing || (nextRef ? () => nextRef.current?.focus() : Keyboard.dismiss)
+          }
+          blurOnSubmit={false}
+          // Empêche le texte de se couper
+          allowFontScaling={false}
+          textAlignVertical="center"
+        />
+        {value.length > 0 && !showToggle && (
+          <TouchableOpacity 
+            onPress={() => onChangeText("")} 
+            style={styles.clearButton}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons name="close-circle" size={18} color="#999" />
+          </TouchableOpacity>
+        )}
+        {showToggle && (
+          <TouchableOpacity 
+            onPress={onToggle}
+            style={styles.eyeButton}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons
+              name={toggleValue ? "eye-off" : "eye"}
+              size={22}
+              color="#999"
+            />
+          </TouchableOpacity>
+        )}
+      </View>
+    </View>
+  );
 
   return (
-    <LinearGradient
-      colors={["#0a192f", "#1e3a5f", "#0a192f"]}
-      style={styles.gradientBackground}
-    >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
-        <TouchableWithoutFeedback onPress={dismissKeyboard}>
-          <ScrollView
-            contentContainerStyle={styles.container}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-          >
-            <Animated.View
-              style={[
-                styles.innerContainer,
-                {
-                  opacity: fadeAnim,
-                  transform: [{ translateY: slideAnim }],
-                },
-              ]}
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        {/* Header fixe sans animation problématique */}
+        <LinearGradient
+          colors={["#0D7377", "#14919B", "#1a5f5f"]}
+          style={styles.headerGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+        >
+          <View style={styles.headerContent}>
+            <View style={styles.logoCircle}>
+              <Ionicons name="wallet" size={32} color="#14FFEC" />
+            </View>
+            <Text style={styles.brandName}>WisePocket</Text>
+            <Text style={styles.tagline}>Créer votre compte d'épargne</Text>
+          </View>
+        </LinearGradient>
+
+        {/* Formulaire avec gestion clavier optimisée */}
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+        >
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <ScrollView
+              style={styles.scrollView}
+              contentContainerStyle={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
             >
-              {/* Header avec logo */}
-              <View style={styles.header}>
-                <View style={styles.logoContainer}>
-                  <LinearGradient
-                    colors={["#4cc9f0", "#4361ee"]}
-                    style={styles.logoGradient}
-                  >
-                    <Ionicons name="person-add" size={32} color="#fff" />
-                  </LinearGradient>
-                </View>
-                <Text style={styles.title}>Créer un compte</Text>
-                <Text style={styles.subtitle}>
-                  Rejoignez notre communauté exclusive
-                </Text>
-              </View>
-
-              {/* Formulaire */}
-              <View style={styles.formContainer}>
-                {/* Nom et Prénom côte à côte */}
-                <View style={styles.rowContainer}>
-                  <View style={[styles.inputWrapper, { flex: 1, marginRight: 10 }]}>
-                    <View style={styles.inputContainer}>
-                      <Ionicons
-                        name="person-outline"
-                        size={20}
-                        color="#64b5f6"
-                        style={styles.inputIcon}
-                      />
-                      <TextInput
-                        style={styles.input}
-                        placeholder="Nom"
-                        placeholderTextColor="#90caf9"
-                        value={nom}
-                        onChangeText={setNom}
-                        autoCapitalize="words"
-                        returnKeyType="next"
-                        onSubmitEditing={() => prenomRef.current.focus()}
-                        blurOnSubmit={false}
-                      />
-                    </View>
-                  </View>
-
-                  <View style={[styles.inputWrapper, { flex: 1 }]}>
-                    <View style={styles.inputContainer}>
-                      <Ionicons
-                        name="person-outline"
-                        size={20}
-                        color="#64b5f6"
-                        style={styles.inputIcon}
-                      />
-                      <TextInput
-                        ref={prenomRef}
-                        style={styles.input}
-                        placeholder="Prénom"
-                        placeholderTextColor="#90caf9"
-                        value={prenom}
-                        onChangeText={setPrenom}
-                        autoCapitalize="words"
-                        returnKeyType="next"
-                        onSubmitEditing={() => emailRef.current.focus()}
-                        blurOnSubmit={false}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                <View style={styles.inputWrapper}>
-                  <View style={styles.inputContainer}>
-                    <Ionicons
-                      name="mail-outline"
-                      size={20}
-                      color="#64b5f6"
-                      style={styles.inputIcon}
+              <View style={styles.formCard}>
+                {/* Ligne Nom & Prénom */}
+                <View style={styles.row}>
+                  <View style={styles.col}>
+                    <WiseInput
+                      icon="person"
+                      value={nom}
+                      onChangeText={setNom}
+                      placeholder="Nom"
+                      fieldName="nom"
+                      nextRef={prenomRef}
                     />
-                    <TextInput
-                      ref={emailRef}
-                      style={styles.input}
-                      placeholder="Email"
-                      placeholderTextColor="#90caf9"
-                      value={email}
-                      onChangeText={setEmail}
-                      autoCapitalize="none"
-                      keyboardType="email-address"
-                      returnKeyType="next"
-                      onSubmitEditing={() => passwordRef.current.focus()}
-                      blurOnSubmit={false}
+                  </View>
+                  <View style={styles.col}>
+                    <WiseInput
+                      icon="person-outline"
+                      value={prenom}
+                      onChangeText={setPrenom}
+                      placeholder="Prénom"
+                      inputRef={prenomRef}
+                      fieldName="prenom"
+                      nextRef={emailRef}
                     />
                   </View>
                 </View>
 
-                <View style={styles.inputWrapper}>
-                  <View style={styles.inputContainer}>
-                    <Ionicons
-                      name="call-outline"
-                      size={20}
-                      color="#64b5f6"
-                      style={styles.inputIcon}
-                    />
-                    <TextInput
-                      ref={phoneRef}
-                      style={styles.input}
-                      placeholder="Téléphone"
-                      placeholderTextColor="#90caf9"
-                      value={phone}
-                      onChangeText={setPhone}
-                      autoCapitalize="none"
-                      keyboardType="phone-pad"
-                      returnKeyType="next"
-                      blurOnSubmit={false}
-                    />
-                  </View>
-                </View>
+                {/* Email */}
+                <WiseInput
+                  icon="email"
+                  value={email}
+                  onChangeText={setEmail}
+                  placeholder="Adresse email"
+                  keyboardType="email-address"
+                  inputRef={emailRef}
+                  fieldName="email"
+                  nextRef={phoneRef}
+                />
 
-                <View style={styles.inputWrapper}>
-                  <View style={styles.inputContainer}>
-                    <Ionicons
-                      name="lock-closed-outline"
-                      size={20}
-                      color="#64b5f6"
-                      style={styles.inputIcon}
-                    />
-                    <TextInput
-                      ref={passwordRef}
-                      style={[styles.input, { flex: 1 }]}
-                      placeholder="Mot de passe"
-                      placeholderTextColor="#90caf9"
-                      value={mot_de_passe}
-                      onChangeText={setMotDePasse}
-                      secureTextEntry={!showPassword}
-                      returnKeyType="next"
-                      onSubmitEditing={() => confirmPasswordRef.current.focus()}
-                      blurOnSubmit={false}
-                    />
-                    <TouchableOpacity
-                      onPress={() => setShowPassword(!showPassword)}
-                      style={styles.eyeIcon}
-                    >
-                      <Ionicons
-                        name={showPassword ? "eye-off-outline" : "eye-outline"}
-                        size={22}
-                        color="#64b5f6"
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </View>
+                {/* Téléphone */}
+                <WiseInput
+                  icon="phone"
+                  value={phone}
+                  onChangeText={setPhone}
+                  placeholder="Téléphone Mobile"
+                  keyboardType="phone-pad"
+                  inputRef={phoneRef}
+                  fieldName="phone"
+                  nextRef={passwordRef}
+                />
+                <Text style={styles.helperText}>Format: 6XX XXX XXX</Text>
 
-                <View style={styles.inputWrapper}>
-                  <View style={styles.inputContainer}>
-                    <Ionicons
-                      name="lock-closed-outline"
-                      size={20}
-                      color="#64b5f6"
-                      style={styles.inputIcon}
-                    />
-                    <TextInput
-                      ref={confirmPasswordRef}
-                      style={[styles.input, { flex: 1 }]}
-                      placeholder="Confirmer le mot de passe"
-                      placeholderTextColor="#90caf9"
-                      value={confirmerMotDePasse}
-                      onChangeText={setConfirmerMotDePasse}
-                      secureTextEntry={!showConfirmPassword}
-                      returnKeyType="done"
-                      onSubmitEditing={handleRegister}
-                    />
-                    <TouchableOpacity
-                      onPress={() => setShowConfirmPassword(!showConfirmPassword)}
-                      style={styles.eyeIcon}
-                    >
-                      <Ionicons
-                        name={showConfirmPassword ? "eye-off-outline" : "eye-outline"}
-                        size={22}
-                        color="#64b5f6"
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </View>
+                {/* Mot de passe */}
+                <WiseInput
+                  icon="lock"
+                  value={mot_de_passe}
+                  onChangeText={setMotDePasse}
+                  placeholder="Mot de passe"
+                  secureTextEntry={!showPassword}
+                  showToggle={true}
+                  toggleValue={showPassword}
+                  onToggle={() => setShowPassword(!showPassword)}
+                  inputRef={passwordRef}
+                  fieldName="password"
+                  nextRef={confirmPasswordRef}
+                />
 
+                {/* Confirmation */}
+                <WiseInput
+                  icon="lock-outline"
+                  value={confirmerMotDePasse}
+                  onChangeText={setConfirmerMotDePasse}
+                  placeholder="Confirmer le mot de passe"
+                  secureTextEntry={!showConfirmPassword}
+                  showToggle={true}
+                  toggleValue={showConfirmPassword}
+                  onToggle={() => setShowConfirmPassword(!showConfirmPassword)}
+                  inputRef={confirmPasswordRef}
+                  fieldName="confirmPassword"
+                  returnKeyType="done"
+                  onSubmitEditing={handleRegister}
+                />
+
+                {/* Message d'erreur */}
                 {message ? (
-                  <Animated.View
+                  <View
                     style={[
-                      styles.messageContainer,
+                      styles.messageBox,
                       message.includes("réussi")
-                        ? styles.successContainer
-                        : styles.errorContainer,
-                      {
-                        opacity: fadeAnim,
-                      },
+                        ? styles.successBox
+                        : styles.errorBox,
                     ]}
                   >
                     <Ionicons
-                      name={
-                        message.includes("réussi")
-                          ? "checkmark-circle-outline"
-                          : "alert-circle-outline"
-                      }
+                      name={message.includes("réussi") ? "checkmark-circle" : "alert-circle"}
                       size={20}
-                      color={message.includes("réussi") ? "#4ade80" : "#f87171"}
-                      style={styles.messageIcon}
+                      color={message.includes("réussi") ? "#0D7377" : "#E74C3C"}
                     />
                     <Text
                       style={[
-                        styles.message,
-                        message.includes("réussi") ? styles.success : styles.erreur,
+                        styles.messageText,
+                        message.includes("réussi") ? styles.successText : styles.errorText,
                       ]}
+                      numberOfLines={2}
                     >
                       {message}
                     </Text>
-                  </Animated.View>
+                  </View>
                 ) : null}
 
+                {/* Bouton stable sans mouvement */}
                 <TouchableOpacity
-                  style={[styles.btnPrimary, isLoading && styles.btnDisabled]}
+                  style={[styles.registerButton, isLoading && styles.disabledButton]}
                   onPress={handleRegister}
                   disabled={isLoading}
                   activeOpacity={0.8}
                 >
                   <LinearGradient
-                    colors={["#4361ee", "#3a56d4"]}
-                    style={styles.btnGradient}
+                    colors={isLoading ? ["#7fb3b3", "#7fb3b3"] : ["#0D7377", "#14FFEC"]}
+                    style={styles.gradientButton}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                   >
                     {isLoading ? (
-                      <View style={styles.loadingContainer}>
-                        <Ionicons
-                          name="refresh-outline"
-                          size={20}
-                          color="#fff"
-                          style={styles.loadingIcon}
-                        />
-                        <Text style={styles.btnPrimaryText}>Inscription...</Text>
+                      <View style={styles.loadingContent}>
+                        <ActivityIndicator color="#FFF" size="small" />
+                        <Text style={styles.loadingText}>Inscription en cours...</Text>
                       </View>
                     ) : (
-                      <>
-                        <Text style={styles.btnPrimaryText}>S'inscrire</Text>
-                        <Ionicons
-                          name="arrow-forward-outline"
-                          size={20}
-                          color="#fff"
-                          style={styles.btnIcon}
-                        />
-                      </>
+                      <Text style={styles.buttonText}>S'INSCRIRE</Text>
                     )}
                   </LinearGradient>
                 </TouchableOpacity>
 
-                <View style={styles.dividerContainer}>
-                  <View style={styles.divider} />
-                  <Text style={styles.dividerText}>ou</Text>
-                  <View style={styles.divider} />
-                </View>
-
-                <TouchableOpacity
-                  onPress={() => navigation.navigate("Login")}
-                  style={styles.loginLinkContainer}
-                  activeOpacity={0.7}
-                >
-                  <Text style={styles.loginLink}>
-                    Vous avez déjà un compte ?
-                  </Text>
-                  <LinearGradient
-                    colors={["#64b5f6", "#90caf9"]}
-                    style={styles.loginBtn}
+                {/* Lien Login stable */}
+                <View style={styles.footer}>
+                  <Text style={styles.footerText}>Déjà un compte? </Text>
+                  <TouchableOpacity 
+                    onPress={() => navigation.navigate("Login")}
+                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
-                    <Text style={styles.loginBtnText}>Se connecter</Text>
-                    <Ionicons
-                      name="log-in-outline"
-                      size={16}
-                      color="#fff"
-                      style={styles.loginIcon}
-                    />
-                  </LinearGradient>
-                </TouchableOpacity>
+                    <Text style={styles.linkText}>Se connecter</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </Animated.View>
-          </ScrollView>
-        </TouchableWithoutFeedback>
-      </KeyboardAvoidingView>
-    </LinearGradient>
+              
+              {/* Espace bas pour scroll */}
+              <View style={{ height: 30 }} />
+            </ScrollView>
+          </TouchableWithoutFeedback>
+        </KeyboardAvoidingView>
+      </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  gradientBackground: {
+  safeArea: {
     flex: 1,
+    backgroundColor: "#F5F5F5",
   },
   container: {
-    flexGrow: 1,
-  },
-  innerContainer: {
     flex: 1,
-    paddingHorizontal: 25,
-    paddingVertical: 30,
-    minHeight: "100%",
+    backgroundColor: "#F5F5F5",
   },
-  header: {
+  headerGradient: {
+    height: height * 0.28,
+    justifyContent: "center",
     alignItems: "center",
-    marginBottom: 40,
-    marginTop: 20,
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    zIndex: 1,
   },
-  logoContainer: {
-    marginBottom: 20,
+  headerContent: {
+    alignItems: "center",
+    justifyContent: "center",
   },
-  logoGradient: {
+  logoCircle: {
     width: 70,
     height: 70,
     borderRadius: 35,
-    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.2)",
     justifyContent: "center",
-    shadowColor: "#4361ee",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 10,
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#14FFEC",
+    marginBottom: 12,
   },
-  title: {
-    fontSize: 34,
-    fontWeight: "800",
-    color: "#fff",
-    marginBottom: 8,
-    textAlign: "center",
-    letterSpacing: -0.5,
-    textShadowColor: "rgba(0, 0, 0, 0.3)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+  brandName: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 4,
+    letterSpacing: 0.5,
   },
-  subtitle: {
-    fontSize: 16,
-    color: "#bbdefb",
-    textAlign: "center",
-    opacity: 0.9,
+  tagline: {
+    fontSize: 14,
+    color: "rgba(255,255,255,0.9)",
   },
-  formContainer: {
-    backgroundColor: "rgba(30, 41, 59, 0.8)",
-    borderRadius: 24,
-    padding: 25,
+  scrollView: {
+    flex: 1,
+    marginTop: -20,
+    zIndex: 2,
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
+  formCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 20,
+    padding: 20,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.3,
-    shadowRadius: 20,
-    elevation: 15,
-    borderWidth: 1,
-    borderColor: "rgba(100, 181, 246, 0.1)",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
   },
-  rowContainer: {
+  row: {
     flexDirection: "row",
-    marginBottom: 20,
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  col: {
+    flex: 1,
   },
   inputWrapper: {
-    marginBottom: 16,
+    marginBottom: 12,
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "rgba(15, 23, 42, 0.9)",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "rgba(100, 181, 246, 0.2)",
-    height: 58,
-    paddingHorizontal: 18,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    backgroundColor: "#F8F9FA",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 52, // Hauteur fixe suffisante
+    borderWidth: 1.5,
+    borderColor: "#E0E0E0",
+  },
+  inputContainerFocused: {
+    borderColor: "#0D7377",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 2,
   },
   inputIcon: {
-    marginRight: 12,
+    marginRight: 10,
+    width: 24,
+    alignItems: "center",
   },
-  input: {
+  inputText: {
     flex: 1,
-    height: "100%",
     fontSize: 16,
-    color: "#e2e8f0",
-    fontFamily: Platform.OS === "ios" ? "System" : "Roboto",
+    color: "#212121",
+    height: "100%",
+    paddingVertical: 0, // Important pour Android
+    textAlignVertical: "center", // Centrage vertical
+    includeFontPadding: false, // Évite les coupures de texte sur Android
   },
-  eyeIcon: {
-    padding: 5,
+  clearButton: {
+    padding: 4,
+    marginLeft: 4,
   },
-  btnPrimary: {
-    borderRadius: 16,
-    marginTop: 10,
+  eyeButton: {
+    padding: 4,
+    marginLeft: 4,
+  },
+  helperText: {
+    fontSize: 12,
+    color: "#0D7377",
+    marginTop: -8,
+    marginBottom: 12,
+    marginLeft: 4,
+    fontStyle: "italic",
+  },
+  messageBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 16,
+    gap: 8,
+  },
+  successBox: {
+    backgroundColor: "rgba(13, 115, 119, 0.1)",
+  },
+  errorBox: {
+    backgroundColor: "rgba(231, 76, 60, 0.1)",
+  },
+  messageText: {
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  successText: {
+    color: "#0D7377",
+    fontWeight: "500",
+  },
+  errorText: {
+    color: "#E74C3C",
+    fontWeight: "500",
+  },
+  registerButton: {
+    marginTop: 8,
+    borderRadius: 12,
     overflow: "hidden",
-    shadowColor: "#4361ee",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  btnGradient: {
-    paddingVertical: 18,
-    borderRadius: 16,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  btnDisabled: {
-    opacity: 0.7,
-  },
-  btnPrimaryText: {
-    color: "#fff",
-    fontSize: 18,
-    fontWeight: "700",
-    textAlign: "center",
-    letterSpacing: 0.5,
-    marginRight: 10,
-  },
-  btnIcon: {
-    marginLeft: 5,
-  },
-  loadingContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  loadingIcon: {
-    marginRight: 10,
-  },
-  messageContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(15, 23, 42, 0.9)",
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderLeftWidth: 4,
-  },
-  successContainer: {
-    borderLeftColor: "#4ade80",
-    borderColor: "rgba(74, 222, 128, 0.2)",
-    backgroundColor: "rgba(74, 222, 128, 0.1)",
-  },
-  errorContainer: {
-    borderLeftColor: "#f87171",
-    borderColor: "rgba(248, 113, 113, 0.2)",
-    backgroundColor: "rgba(248, 113, 113, 0.1)",
-  },
-  messageIcon: {
-    marginRight: 12,
-  },
-  message: {
-    flex: 1,
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  success: {
-    color: "#bbf7d0",
-  },
-  erreur: {
-    color: "#fecaca",
-  },
-  dividerContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 25,
-  },
-  divider: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "rgba(100, 181, 246, 0.2)",
-  },
-  dividerText: {
-    color: "#90caf9",
-    paddingHorizontal: 15,
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  loginLinkContainer: {
-    alignItems: "center",
-    marginTop: 10,
-  },
-  loginLink: {
-    color: "#bbdefb",
-    fontSize: 15,
-    fontWeight: "500",
-    marginBottom: 15,
-  },
-  loginBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 30,
-    borderRadius: 16,
-    shadowColor: "#64b5f6",
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: "#0D7377",
+    shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
-    shadowRadius: 8,
+    shadowRadius: 6,
     elevation: 5,
   },
-  loginBtnText: {
-    color: "#fff",
+  disabledButton: {
+    opacity: 0.7,
+  },
+  gradientButton: {
+    paddingVertical: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "bold",
+    letterSpacing: 1,
+  },
+  loadingContent: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+  },
+  loadingText: {
+    color: "#FFFFFF",
     fontSize: 16,
     fontWeight: "600",
-    marginRight: 8,
   },
-  loginIcon: {
-    marginLeft: 5,
+  footer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 20,
+    paddingVertical: 10,
+  },
+  footerText: {
+    color: "#666",
+    fontSize: 15,
+  },
+  linkText: {
+    color: "#0D7377",
+    fontSize: 15,
+    fontWeight: "bold",
   },
 });
 

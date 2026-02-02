@@ -1,203 +1,298 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ScrollView,
   KeyboardAvoidingView,
   Platform,
-  TouchableWithoutFeedback,
-  Keyboard,
+  SafeAreaView,
+  Dimensions,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { useDispatch, useSelector } from "react-redux";
-import { login } from "../actions/authActions";
+//import { useDispatch, useSelector } from "react-redux";
+//import { login } from "../actions/authActions";
+import { useNavigation } from "@react-navigation/native";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 
-const Login = ({ navigation }) => {
+const { height } = Dimensions.get("window");
+
+const LoginScreen = () => {
   const [email, setEmail] = useState("");
-  const [mot_de_passe, setMotDePasse] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [emailFocused, setEmailFocused] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
 
-  const passwordRef = useRef(null);
-  const dispatch = useDispatch();
+  //const dispatch = useDispatch();
+  //const { loading, error, token } = useSelector((state) => state.auth || {});
+  const navigation = useNavigation();
 
-  const { loading, error, token } = useSelector((state) => state.auth);
+  /*useEffect(() => {
+    if (token) {
+      Alert.alert("Succès", "Heureux de vous revoir !", [
+        {
+          text: "OK",
+          onPress: () => {
+            navigation.reset({
+              index: 0,
+              routes: [{ name: "Home" }],
+            });
+          },
+        },
+      ]);
+    }
+  }, [token, navigation]);*/
 
   const handleLogin = () => {
-    if (!email || !mot_de_passe) return;
-    dispatch(login(email, mot_de_passe));
+    // Pour test : naviguer direct sans backend
+    navigation.navigate("Home");
   };
 
-  useEffect(() => {
-    if (token) {
-      navigation.reset({
-        index: 0,
-        routes: [{ name: "Welcome" }],
-      });
-    }
-  }, [token]);
-
-  const dismissKeyboard = () => {
-    Keyboard.dismiss();
-  };
+  // Input optimisé sans bugs
+  const WiseInput = ({ 
+    icon, 
+    value, 
+    onChangeText, 
+    placeholder, 
+    secureTextEntry = false,
+    showToggle = false,
+    toggleValue = false,
+    onToggle = null,
+    isFocused,
+    setIsFocused,
+    keyboardType = "default"
+  }) => (
+    <View style={[
+      styles.inputContainer,
+      isFocused && styles.inputContainerFocused
+    ]}>
+      <MaterialIcons 
+        name={icon} 
+        size={22} 
+        color={isFocused ? '#0D7377' : '#999'} 
+        style={styles.inputIcon}
+      />
+      <TextInput
+        style={styles.input}
+        placeholder={placeholder}
+        placeholderTextColor="#999"
+        value={value}
+        onChangeText={onChangeText}
+        secureTextEntry={secureTextEntry}
+        keyboardType={keyboardType}
+        autoCapitalize="none"
+        onFocus={() => setIsFocused(true)}
+        onBlur={() => setIsFocused(false)}
+        textAlignVertical="center"
+        includeFontPadding={false}
+      />
+      {value.length > 0 && !showToggle && (
+        <TouchableOpacity onPress={() => onChangeText("")}>
+          <Ionicons name="close-circle" size={18} color="#999" />
+        </TouchableOpacity>
+      )}
+      {showToggle && (
+        <TouchableOpacity onPress={onToggle}>
+          <Ionicons name={toggleValue ? "eye-off" : "eye"} size={22} color="#999" />
+        </TouchableOpacity>
+      )}
+    </View>
+  );
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <TouchableWithoutFeedback onPress={dismissKeyboard}>
-        <ScrollView
-          contentContainerStyle={styles.container}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.container}>
+        {/* Header réduit et fixe */}
+        <LinearGradient
+          colors={["#0D7377", "#14919B"]}
+          style={styles.headerGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
         >
-          <View style={styles.innerContainer}>
-            <Text style={styles.title}>Connexion</Text>
+          <View style={styles.logoCircle}>
+            <Ionicons name="wallet" size={32} color="#14FFEC" />
+          </View>
+          <Text style={styles.brandName}>WisePocket</Text>
+          <Text style={styles.tagline}>Connexion sécurisée</Text>
+        </LinearGradient>
 
-            {/* EMAIL */}
-            <View style={styles.inputContainer}>
-              <Ionicons
-                name="mail-outline"
-                size={20}
-                color="#666"
-                style={styles.inputIcon}
-              />
-              <TextInput
-                style={styles.input}
-                placeholder="Email"
-                placeholderTextColor="#999"
+        {/* Formulaire remonté */}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.keyboardView}
+          keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 20}
+        >
+          <View style={styles.formContainer}>
+            <View style={styles.card}>
+              <Text style={styles.welcomeText}>Bienvenue</Text>
+              <Text style={styles.subtitle}>Connectez-vous pour gérer votre épargne</Text>
+
+              <WiseInput
+                icon="email"
                 value={email}
                 onChangeText={setEmail}
-                autoCapitalize="none"
+                placeholder="Email"
+                isFocused={emailFocused}
+                setIsFocused={setEmailFocused}
                 keyboardType="email-address"
-                returnKeyType="next"
-                onSubmitEditing={() => passwordRef.current.focus()}
-                blurOnSubmit={false}
               />
-            </View>
 
-            {/* MOT DE PASSE */}
-            <View style={styles.inputContainer}>
-              <Ionicons
-                name="lock-closed-outline"
-                size={20}
-                color="#666"
-                style={styles.inputIcon}
-              />
-              <TextInput
-                ref={passwordRef}
-                style={[styles.input, { flex: 1 }]}
+              <WiseInput
+                icon="lock"
+                value={password}
+                onChangeText={setPassword}
                 placeholder="Mot de passe"
-                placeholderTextColor="#999"
-                value={mot_de_passe}
-                onChangeText={setMotDePasse}
                 secureTextEntry={!showPassword}
-                returnKeyType="done"
-                onSubmitEditing={handleLogin}
+                showToggle={true}
+                toggleValue={showPassword}
+                onToggle={() => setShowPassword(!showPassword)}
+                isFocused={passwordFocused}
+                setIsFocused={setPasswordFocused}
               />
-              <TouchableOpacity
-                onPress={() => setShowPassword(!showPassword)}
-                style={styles.eyeIcon}
-              >
-                <Ionicons
-                  name={showPassword ? "eye-off-outline" : "eye-outline"}
-                  size={22}
-                  color="#666"
-                />
+
+              <TouchableOpacity style={styles.forgotContainer}>
+                <Text style={styles.forgotText}>Mot de passe oublié ?</Text>
               </TouchableOpacity>
-            </View>
 
-            {/* ERREUR */}
-            {error && (
-              <View style={[styles.messageContainer, styles.errorContainer]}>
-                <Ionicons
-                  name="alert-circle-outline"
-                  size={20}
-                  color="#d93025"
-                  style={styles.messageIcon}
-                />
-                <Text style={styles.erreur}>{error}</Text>
+              <TouchableOpacity
+                style={styles.loginButton}
+                onPress={handleLogin}
+              >
+                <LinearGradient
+                  colors={["#0D7377", "#14FFEC"]}
+                  style={styles.gradientButton}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                >
+                  <Text style={styles.buttonText}>SE CONNECTER</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+
+              {/* Séparateur */}
+              <View style={styles.separator}>
+                <View style={styles.line} />
+                <Text style={styles.orText}>Ou avec</Text>
+                <View style={styles.line} />
               </View>
-            )}
 
-            {/* BOUTON */}
-            <TouchableOpacity
-              style={[styles.btnPrimary, styles.btnDisabled]} //loading && 
-              onPress={handleLogin}
-              // disabled={loading}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.btnPrimaryText}>
-                top
-                {/* {loading ? "Connexion..." : "Se connecter"} */}
-              </Text>
-            </TouchableOpacity>
+              {/* Boutons sociaux */}
+              <View style={styles.socialContainer}>
+                <TouchableOpacity style={styles.socialButton}>
+                  <Ionicons name="logo-google" size={24} color="#DB4437" />
+                </TouchableOpacity>
+                
+                <TouchableOpacity style={styles.socialButton}>
+                  <Ionicons name="logo-apple" size={24} color="#000" />
+                </TouchableOpacity>
+                
+                <TouchableOpacity style={styles.socialButton}>
+                  <Ionicons name="logo-facebook" size={24} color="#4267B2" />
+                </TouchableOpacity>
+              </View>
 
-            {/* REGISTER */}
-            <TouchableOpacity
-              onPress={() => navigation.navigate("Register")}
-              style={styles.registerLinkContainer}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.registerLink}>Créer un compte</Text>
-              <Ionicons
-                name="arrow-forward-outline"
-                size={16}
-                color="#0A6CF1"
-                style={styles.arrowIcon}
-              />
-            </TouchableOpacity>
-
-            {/* MOT DE PASSE OUBLIÉ */}
-            <TouchableOpacity
-              onPress={() => navigation.navigate("ForgotPassword")}
-              style={styles.forgotPasswordContainer}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.forgotPasswordText}>
-                Mot de passe oublié ?
-              </Text>
-            </TouchableOpacity>
+              {/* Lien inscription en bas discret */}
+              <View style={styles.registerContainer}>
+                <Text style={styles.noAccountText}>Pas encore de compte ? </Text>
+                <TouchableOpacity onPress={() => navigation.navigate("Register")}>
+                  <Text style={styles.registerLink}>Créer un compte</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
-        </ScrollView>
-      </TouchableWithoutFeedback>
-    </KeyboardAvoidingView>
+        </KeyboardAvoidingView>
+      </View>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    backgroundColor: "#f8f9fa",
-  },
-  innerContainer: {
+  safeArea: {
     flex: 1,
-    justifyContent: "center",
-    paddingHorizontal: 30,
-    paddingVertical: 40,
-    minHeight: "100%",
+    backgroundColor: "#F5F5F5",
   },
-  title: {
-    fontSize: 32,
-    fontWeight: "700",
-    color: "#1a1a1a",
-    marginBottom: 40,
+  container: {
+    flex: 1,
+    backgroundColor: "#F5F5F5",
+  },
+  headerGradient: {
+    height: height * 0.25,
+    justifyContent: "center",
+    alignItems: "center",
+    borderBottomLeftRadius: 30,
+    borderBottomRightRadius: 30,
+    zIndex: 1,
+  },
+  logoCircle: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: "rgba(255,255,255,0.2)",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 2,
+    borderColor: "#14FFEC",
+    marginBottom: 10,
+  },
+  brandName: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    marginBottom: 4,
+  },
+  tagline: {
+    fontSize: 14,
+    color: "rgba(255,255,255,0.9)",
+  },
+  keyboardView: {
+    flex: 1,
+    marginTop: -10,
+    zIndex: 2,
+  },
+  formContainer: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 20,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  welcomeText: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#212121",
+    marginBottom: 6,
     textAlign: "center",
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#666",
+    textAlign: "center",
+    marginBottom: 25,
   },
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
+    backgroundColor: "#F8F9FA",
     borderRadius: 12,
-    marginBottom: 20,
-    borderWidth: 1,
-    borderColor: "#e0e0e0",
-    height: 56,
     paddingHorizontal: 15,
-    elevation: 2,
+    height: 52,
+    marginBottom: 15,
+    borderWidth: 1.5,
+    borderColor: "#E0E0E0",
+  },
+  inputContainerFocused: {
+    borderColor: "#0D7377",
+    backgroundColor: "#FFF",
+    borderWidth: 2,
   },
   inputIcon: {
     marginRight: 12,
@@ -205,69 +300,96 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: "#333",
+    color: "#212121",
+    height: "100%",
+    textAlignVertical: "center",
+    includeFontPadding: false,
+    paddingVertical: 0,
   },
-  eyeIcon: {
-    padding: 5,
+  forgotContainer: {
+    alignSelf: "flex-end",
+    marginBottom: 20,
   },
-  btnPrimary: {
-    backgroundColor: "#0A6CF1",
-    paddingVertical: 16,
-    borderRadius: 12,
-    marginTop: 10,
-  },
-  btnDisabled: {
-    opacity: 0.7,
-  },
-  btnPrimaryText: {
-    color: "#fff",
-    fontSize: 17,
+  forgotText: {
+    color: "#0D7377",
+    fontSize: 13,
     fontWeight: "600",
-    textAlign: "center",
   },
-  messageContainer: {
+  loginButton: {
+    borderRadius: 12,
+    overflow: "hidden",
+    shadowColor: "#0D7377",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    elevation: 5,
+  },
+  gradientButton: {
+    height: 52,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  buttonText: {
+    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "bold",
+    letterSpacing: 0.5,
+  },
+  separator: {
     flexDirection: "row",
     alignItems: "center",
-    padding: 15,
+    marginTop: 25,
     marginBottom: 20,
-    borderWidth: 1,
-    borderRadius: 10,
   },
-  errorContainer: {
-    borderColor: "#d93025",
-    backgroundColor: "#fdf0f0",
+  line: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "#E0E0E0",
   },
-  messageIcon: {
-    marginRight: 10,
-  },
-  erreur: {
-    color: "#c62828",
-    fontSize: 14,
+  orText: {
+    color: "#999",
+    paddingHorizontal: 15,
+    fontSize: 13,
     fontWeight: "500",
   },
-  registerLinkContainer: {
+  socialContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 20,
+    marginBottom: 25,
+  },
+  socialButton: {
+    width: 55,
+    height: 55,
+    borderRadius: 15,
+    backgroundColor: "#F8F9FA",
+    justifyContent: "center",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  registerContainer: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 25,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#F0F0F0",
+  },
+  noAccountText: {
+    color: "#666",
+    fontSize: 14,
   },
   registerLink: {
-    color: "#0A6CF1",
-    fontSize: 16,
-    fontWeight: "500",
-  },
-  arrowIcon: {
-    marginLeft: 8,
-  },
-  forgotPasswordContainer: {
-    marginTop: 20,
-    alignSelf: "center",
-  },
-  forgotPasswordText: {
-    color: "#666",
-    fontSize: 15,
-    textDecorationLine: "underline",
+    color: "#0D7377",
+    fontSize: 14,
+    fontWeight: "bold",
   },
 });
 
-export default Login;
+export default LoginScreen;
